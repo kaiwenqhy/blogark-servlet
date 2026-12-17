@@ -1,0 +1,15 @@
+# 默认：文本文件统一按 LF 存储，检出时按平台转换
+* text=auto
+
+# 明确指定换行风格的脚本
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# 二进制文件不做换行转换
+*.jar  binary
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.pdf  binary
