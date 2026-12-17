@@ -1,0 +1,57 @@
+body.night {
+    background-color: #10140f;
+    color: #e0e4db;
+}
+
+body.night .site_header {
+    background-color: #10140f;
+    color: #e0e4db;
+}
+
+body.night .article-card,
+body.night .article-detail{
+    background-color: #1d211b;
+    color: #e0e4db;
+}
+
+body.night .author_panel{
+    background-color: #3b4b38;
+    color: #e0e4db;
+}
+
+
+body.night .panel{
+    background-color: #272b25;
+    color: #e0e4db;
+}
+
+body.night input[type="text"],
+body.night input[type="email"],
+body.night input[type="password"],
+body.night textarea{
+    background-color:#32352f;
+    color: #e0e4db;
+    border: 1px solid #32352f;
+}
+
+body.night a{
+    color: #e0e4db;
+}
+
+body.night a:hover{
+    color: #87b080;
+}
+
+body.night .register-container{
+    background-color: #272b25;
+    color: #e0e4db;
+}
+
+body.night .register-container h2{
+    color: #e0e4db;
+}
+
+
+
+
+

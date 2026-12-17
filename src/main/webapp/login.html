@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 个人博客</title>
+
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/article.css">
+    <link rel="stylesheet" href="./css/nightTheme.css">
+</head>
+<body>
+<header class="site_header">
+    <h2>个人博客</h2>
+    <nav class="navigation">
+        <ul>
+            <li><a href="">文章</a></li>
+            <li><a href="">留言</a></li>
+            <li><a href="">站外链接</a></li>
+            <li><a href="">关于我</a></li>
+        </ul>
+    </nav>
+    <button id="changeTheme">切换主题</button>
+</header>
+
+<main id="app">
+<form class="register-container" @submit.prevent="login">
+
+    <h2>登录博客账号</h2>
+
+    <div class="form-group">
+        <label for="username">用户名：</label>
+        <input type="text" id="username" name="username" placeholder="请输入用户名" v-model="username">
+    </div>
+
+    <div class="form-group">
+        <label for="password">密码：</label>
+        <input type="password" id="password" name="password" placeholder="请输入密码" v-model="password">
+    </div>
+
+<!--    <div class="form-group">-->
+<!--        <label><input type="checkbox" v-model="remember"> 记住用户名（7 天）</label>-->
+<!--    </div>-->
+
+    <div class="btn-group">
+        <button type="submit" :disabled = "submitting">登录</button>
+        <button type="reset">重置</button>
+    </div>
+
+    <span class="msg" :class="isError ? 'error' : 'success'" v-if="message"> {{message}}</span>
+    <p>还没有账号？<a href="register.html">去注册</a></p>
+</form>
+</main>
+
+<script src="./js/changeTheme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+
+<script>
+    Vue.createApp({
+        data() {
+            return {
+                username: '',
+                password: '',
+                message: '',
+                isError: true,
+                submitting: false
+            };
+        },
+        async mounted() {
+        },
+
+        methods: {
+            async login(){
+               if(this.submitting){
+                   return;
+               }
+
+               this.submitting = true;
+               this.message = '正在登录…';
+               this.isError = false;
+
+                try{
+                    const res = await axios.post('api/login', {
+                        username: this.username,
+                        password: this.password
+                    });
+                    const body = res.data;
+                    if(body.code === 200){
+                        this.message = '登录成功';
+                        location.href = 'home-page.html';
+                    }
+                }
+                catch(e){
+                    if(e.response){
+                        const body = e.response.data || {};
+                        this.message = body.msg || ('登录失败（HTTP ' + e.response.status + '）');
+                    }else{
+                        this.message = '网络异常，请检查服务是否已启动';
+                    }
+                    this.isError = true;
+                }
+                finally {
+                    this.submitting = false;
+                }
+            }
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

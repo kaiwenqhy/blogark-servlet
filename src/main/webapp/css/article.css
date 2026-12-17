@@ -1,0 +1,52 @@
+.date{
+    font-size:90%;
+}
+
+.article-detail {
+    width: 100%;
+    margin: 20px 0;
+    padding: 30px 40px;
+    background-color: #ffffff;
+    border-radius: 4px;
+}
+
+.article-header{
+    border-bottom: 1px solid #dcd7d7;
+}
+
+.article-title{
+    font-size:24px;
+}
+
+.article-excerpt{
+    font-size:16px;
+    color:#483a3a;
+}
+
+.article-meta{
+    font-size:80%;
+    color:darkgrey;
+}
+
+.article-category{
+    color:green;
+    background-color:rgb(209, 235, 209);
+    padding:3px;
+    font-size:90%;
+}
+
+.code-block{
+    margin: 1em 0;
+    padding: 16px 20px;
+    background-color: #ebdfa4;
+    color: #6e5d05;
+    border: 1px solid #ddcf8c;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.author{
+    font-size:90%;
+    color:rgb(18, 15, 15);
+}

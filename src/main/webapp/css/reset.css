@@ -1,0 +1,28 @@
+/* 1.盒模型，宽高包含padding和border */
+*{
+  box-sizing: border-box;
+}
+/* 2.清除常用内容元素的默认外边距 */
+body,h1,h2,h3,p,ul,ol,figure {
+  margin: 0;
+}
+/* 3.去掉列表默认缩进和列表标记 */
+ul,ol {
+  padding: 0;
+  list-style: none;
+}
+/* 4.表单控件继承正文的字体、字号和行高，不移除原生交互外观。 */	button,input,select,textarea {
+  font: inherit;
+}
+/* 5.图片不超出容器；等比缩放；块级显示消除行内基线下方空隙。 */
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+/* 6.统一表格边框模型。 */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}

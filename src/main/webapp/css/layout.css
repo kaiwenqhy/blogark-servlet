@@ -1,0 +1,122 @@
+.layout {
+    display: flex;
+    justify-content: space-between;
+
+}
+
+.feed{
+    margin: 20px 0 20px 0;
+    width: 100%;
+}
+
+.container-layout{
+    width: 70%;
+    margin: 0 40px 0 0;
+}
+
+.sidebar{
+    width:30%;
+}
+
+.panel{
+    width: 80%;
+    background-color:white;
+    margin:20px auto;
+    padding:20px;
+    border-radius: 5px;
+}
+
+.author_panel{
+    width: 80%;
+    background-color:white;
+    margin:20px auto;
+    padding:20px;
+    text-align: center;
+    img{
+        margin:0 auto;
+    }
+}
+.panel.reading-nav{
+    width:80%;
+    background-color:white;
+    margin:20px auto;
+    padding:20px;
+    list-style:none;
+}
+
+/* 表单卡片：注册页（register-container）与发布页（form-card）共用同一套外观 */
+.register-container,
+.form-card{
+    background-color: white;
+    margin: 50px auto;
+    width: 50%;
+    height: auto;
+    border-radius: 5px;
+    padding-bottom: 24px;
+}
+
+.form-group{
+    margin-bottom: 15px;
+    padding: 5px 0;
+}
+
+.btn-group{
+    display: flex;
+    padding: 5px 0;
+    justify-content:space-around;
+}
+
+.register-container label,
+.form-card label{
+    display: block;          /* 独占一行，不再和输入框挤在一起 */
+    width: 90%;
+    margin: 12px auto 6px;   /* 左右 auto：和输入框一起居中，左边缘对齐 */
+    color:#555;
+}
+
+/* input 和 textarea 用同一套宽度与间距，两个页面视觉一致 */
+.register-container input,
+.form-card input,
+.register-container textarea,
+.form-card textarea{
+    display: block;
+    width: 90%;
+    margin: 0 auto;          /* 水平居中 */
+    box-sizing: border-box;
+}
+
+.register-container textarea,
+.form-card textarea{
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.register-container h2,
+.form-card h2 {
+    padding: 20px 0;
+    text-align: center;
+    color: #333;
+}
+
+/* 字符计数（发布页用），贴在输入框右下角 */
+.form-card .counter{
+    display: block;
+    width: 90%;                 /* 与 input 同宽，右边缘才能对齐 */
+    margin: 4px auto 0;
+    text-align: right;
+    font-size: 80%;
+    color: #999;
+}
+
+/* 字段下方的红字提示（注册页用），与输入框同宽同左边缘 */
+.register-container .field-msg,
+.form-card .field-msg{
+    display: block;
+    width: 90%;
+    margin: 4px auto 0;
+    font-size: 80%;
+}
+
+.article-excerpt {
+    white-space: pre-wrap;   /* 保留正文里的换行 */
+}

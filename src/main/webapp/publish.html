@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布 - 个人博客</title>
+
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/article.css">
+    <link rel="stylesheet" href="./css/nightTheme.css">
+    
+
+</head>
+<body>
+<div id="app">
+    <header class="site_header">
+        <h2>个人博客</h2>
+        <nav class="navigation">
+            <ul>
+                <li><a href="home-page.html">文章</a></li>
+                <li><a href="publish.html">发布</a></li>
+                <li><a href="#">留言</a></li>
+                <li><a href="#">关于我</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <span class="welcome" v-if="user">你好，{{ user.username }}</span>
+            <button class="link-button" @click="logout">退出登录</button>
+            <button id="changeTheme">切换主题</button>
+        </div>
+    </header>
+
+
+<main>
+        <form class="form-card" @submit.prevent="submit">
+
+            <h2>发布新文章</h2>
+
+            <div class="form-group">
+                <label for="title">标题</label>
+                <input id="title" type="text" v-model.trim="title"
+                       maxlength="100" placeholder="最多 100 个字符">
+                <span class="counter">{{ title.length }}/100</span>
+            </div>
+
+            <div class="form-group">
+                <label for="content">正文</label>
+                <textarea id="content" v-model="content" rows="14"
+                          placeholder="写点什么…"></textarea>
+                <span class="counter">{{ content.length }} 字</span>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" :disabled="submitting">
+                    {{ submitting ? '发布中…' : '发布' }}
+                </button>
+                <button type="button" @click="clear">清空</button>
+            </div>
+
+            <p class="msg" :class="isError ? 'error' : 'success'" v-if="message">{{ message }}</p>
+        </form>
+    </main>
+
+</div>
+<script src="./js/changeTheme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+
+<script>
+    Vue.createApp({
+        data() {
+            return {
+                user: null,
+                title: '',
+                content: '',
+                message: '',
+                isError: true,
+                submitting: false
+            };
+        },
+
+        async mounted() {
+            try {
+                const res = await axios.get('api/me');
+                this.user = res.data.data;
+            } catch (err) {
+                if (err.response && err.response.status === 401) {
+                    location.replace('login.html');
+                }
+            }
+        },
+
+        methods: {
+            clear() {
+                this.title = '';
+                this.content = '';
+                this.message = '';
+            },
+
+
+            async submit() {
+                if (this.submitting) {
+                    return;
+                }
+
+                this.message = '';
+                this.isError = true;
+
+                if (!this.title) {
+                    this.message = '标题不能为空';
+                    return;
+                }
+                if (!this.content) {
+                    this.message = '正文不能为空';
+                    return;
+                }
+
+                this.submitting = true;
+                try {
+                    const res = await axios.post('api/new-article', {
+                        title: this.title,
+                        content: this.content
+                    });
+
+                    const body = res.data;
+                    if (body.code === 200) {
+                        this.isError = false;
+                        this.message = '发布成功（文章 id=' + body.data.id + '），正在返回首页…';
+                        setTimeout(() => location.replace('home-page.html'), 700);
+                    } else {
+                        this.message = body.msg || '发布失败';
+                        this.isError = true;
+                    }
+
+                } catch (err) {
+                    if (err.response) {
+                        if (err.response.status === 401) {
+                            location.replace('login.html');
+                            return;
+                        }
+                        const body = err.response.data || {};
+                        this.message = body.msg || ('发布失败（HTTP ' + err.response.status + '）');
+                    } else {
+                        this.message = '网络异常，请检查服务是否正常';
+                    }
+                    this.isError = true;
+
+                } finally {
+                    this.submitting = false;
+                }
+            }
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

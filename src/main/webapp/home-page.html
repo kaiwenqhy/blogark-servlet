@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章 - 个人博客</title>
+
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/article.css">
+    <link rel="stylesheet" href="./css/nightTheme.css">
+
+</head>
+<body>
+<div id="app">
+    <header class="site_header">
+        <h2>个人博客</h2>
+        <nav class="navigation">
+            <ul>
+                <li><a href="home-page.html">文章</a></li>
+                <li><a href="publish.html">发布</a></li>
+                <li><a href="#">留言</a></li>
+                <li><a href="#">关于我</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <span class="welcome" v-if="user">你好，{{ user.username }}</span>
+            <button class="link-button" @click="logout">退出登录</button>
+            <button id="changeTheme">切换主题</button>
+        </div>
+    </header>
+
+
+    <main>
+        
+        <div class="search-bar">
+            <input type="text" v-model="keyword" placeholder="按标题或内容筛选（前端筛选）">
+            <button @click="load">刷新</button>
+        </div>
+
+        <p class="article-count">
+            共 {{ articles.length }} 篇文章
+            <span v-if="keyword"> 筛选出 {{ visibleArticles.length }} 篇</span>
+        </p>
+
+
+        <p class="empty-tip" v-if="loading">正在加载文章…</p>
+
+        <p class="empty-tip" v-else-if="visibleArticles.length === 0">
+            {{ articles.length === 0 ? '还没有文章，点上方"发布"写第一篇吧' : '没有匹配的文章' }}
+        </p>
+
+        <!-- v-for 渲染列表 -->
+        <article class="article-card" v-for="a in visibleArticles" :key="a.id">
+            <h2 class="article-title">{{ a.title }}</h2>
+            <p class="article-meta">
+                <span class="author">{{ a.author }}</span>
+                <span class="date"> · {{ a.createTime }}</span>
+            </p>
+            <p class="article-excerpt">{{ preview(a.content) }}</p>
+        </article>
+    </main>
+
+    <footer class="site_footer">
+        <p>个人博客 · Web 全栈实验 10</p>
+    </footer>
+
+</div>
+
+<script src="./js/changeTheme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+
+<script>
+    Vue.createApp({
+        data() {
+            return {
+                user: null,         
+                articles: [],
+                loading: true,
+                keyword: ''
+            };
+        },
+
+        computed: {
+            visibleArticles() {
+                const k = this.keyword.trim();
+                if (!k) {
+                    return this.articles;
+                }
+                return this.articles.filter(a =>
+                    (a.title || '').includes(k) || (a.content || '').includes(k)
+                );
+            }
+        },
+
+        // 页面一打开：先问"我是谁"，确认已登录后再加载所有文章
+        async mounted() {
+            const loggedIn = await this.loadMe();
+            if (!loggedIn) {
+                return;              // 未登录，loadMe 里已经跳走了
+            }
+            await this.loadArticles();
+        },
+
+        methods: {
+            async loadMe() {
+                try {
+                    const res = await axios.get('api/me');
+                    
+                    this.user = res.data.data;
+                    return true;
+
+                } catch (err) {
+                    if (err.response && err.response.status === 401) {
+                        location.replace('login.html');
+                        return false;
+                    }
+                    else if(err.response && err.response.status === 500){
+                        alert("服务器异常，请重新登录");
+                        location.replace('login.html');
+                        return false;
+                    }
+                    alert('获取登录信息失败，请检查服务是否正常');
+                    return false;
+                }
+            },
+
+            async loadArticles() {
+                this.loading = true;
+                try {
+                    const res = await axios.get('api/articles');
+                    this.articles = res.data.data || [];
+
+                } catch (err) {
+                    if (err.response && err.response.status === 401) {
+                        location.replace('login.html');
+                        return;
+                    }
+                    const body = err.response && err.response.data;
+                    alert((body && body.msg) || '加载文章失败');
+
+                } finally {
+                    this.loading = false;
+                }
+            },
+
+            preview(text) {
+                if (!text) {
+                    return '';
+                }
+                return text.length > 120 ? text.slice(0, 120) + '…' : text;
+            },
+
+            async logout() {
+                try {
+                    await axios.post('api/logout');
+                } catch (err) {
+
+                }
+                location.replace('login.html');
+            }
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

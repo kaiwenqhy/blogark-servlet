@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 个人博客</title>
+
+    <link rel="stylesheet" href="./css/reset.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/layout.css">
+    <link rel="stylesheet" href="./css/common.css">
+    <link rel="stylesheet" href="./css/article.css">
+    <link rel="stylesheet" href="./css/nightTheme.css">
+</head>
+<body>
+<header class="site_header">
+    <h2>个人博客</h2>
+    <nav class="navigation">
+        <ul>
+            <li><a href="">文章</a></li>
+            <li><a href="">留言</a></li>
+            <li><a href="">站外链接</a></li>
+            <li><a href="">我的</a></li>
+        </ul>
+    </nav>
+    <button id="changeTheme">切换主题</button>
+</header>
+
+<main id="app">
+    <form class="register-container" @submit.prevent="submit">
+
+        <h2>注册博客账号</h2>
+
+        <div class="form-group">
+            <label for="username">用户名：</label>
+            <input type="text" id="username" v-model.trim="username"
+                   @blur="touch('username')" placeholder="3-16 位字母、数字或下划线">
+            <span class="msg error field-msg"
+                  v-if="show('username') && errors.username">{{ errors.username }}</span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">密码：</label>
+            <input type="password" id="password" v-model="password"
+                   @blur="touch('password')" placeholder="6-20 位，字母/数字/符号">
+            <span class="msg error field-msg"
+                  v-if="show('password') && errors.password">{{ errors.password }}</span>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">确认密码：</label>
+            <input type="password" id="confirmPassword" v-model="confirmPassword"
+                   @blur="touch('confirmPassword')" placeholder="请再输入一次密码">
+            <span class="msg error field-msg"
+                  v-if="show('confirmPassword') && errors.confirmPassword">{{ errors.confirmPassword }}</span>
+        </div>
+
+        <div class="form-group">
+            <label for="email">邮箱：</label>
+            <input type="email" id="email" v-model.trim="email"
+                   @blur="touch('email')" placeholder="example@mail.com">
+            <span class="msg error field-msg"
+                  v-if="show('email') && errors.email">{{ errors.email }}</span>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" :disabled="submitting">
+                {{ submitting ? '提交中…' : '提交注册' }}
+            </button>
+            <button type="button" @click="reset">重置</button>
+        </div>
+
+        <p class="msg" :class="isError ? 'error' : 'success'" v-if="message">{{ message }}</p>
+        <p>已有账号？<a href="login.html">返回登录</a></p>
+    </form>
+</main>
+
+<script src="./js/changeTheme.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+
+<script>
+    //与后端 RegisterService 的三条正则一一对应
+    const USERNAME_RE = /^\w{3,16}$/;                                          
+    const PASSWORD_RE = /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};:',.<>\/?]{6,20}$/;  
+    const EMAIL_RE    = /^[a-zA-Z0-9]+@[a-zA-Z0-9]+\.com$/;                   
+
+    Vue.createApp({
+        data() {
+            return {
+                username: '',
+                password: '',
+                confirmPassword: '',
+                email: '',
+
+                // 哪个字段被"碰过"（失焦过），只给碰过的字段显示错误
+                touched: {
+                    username: false,
+                    password: false,
+                    confirmPassword: false,
+                    email: false
+                },
+
+                submitted: false,     // 是否点过提交按钮
+                submitting: false,
+                message: '',
+                isError: true
+            };
+        },
+
+        computed: {
+            // 返回"字段名 → 错误信息"的对象，没有错误就是空对象
+            errors() {
+                const errs = {};
+
+                if (!this.username) {
+                    errs.username = '用户名不能为空';
+                } else if (!USERNAME_RE.test(this.username)) {
+                    errs.username = '需为 3-16 位字母、数字或下划线';
+                }
+
+                if (!this.password) {
+                    errs.password = '密码不能为空';
+                } else if (!PASSWORD_RE.test(this.password)) {
+                    errs.password = "密码需为 6-20 位，只能包含字母、数字和这些符号：! @ # $ % ^ & * ( ) _ + - = [ ] { } ; : ' , . < > / ?";
+                }
+
+                if (!this.confirmPassword) {
+                    errs.confirmPassword = '请再输入一次密码';
+                } else if (this.confirmPassword !== this.password) {
+                    errs.confirmPassword = '两次输入的密码不一致';
+                }
+
+                if (!this.email) {
+                    errs.email = '邮箱不能为空';
+                } else if (!EMAIL_RE.test(this.email)) {
+                    errs.email = '邮箱格式错误，例如 student@example.com（仅支持 .com 后缀）';
+                }
+
+                return errs;
+            }
+        },
+
+        methods: {
+            // 失焦时标记"这个字段碰过了"
+            touch(field) {
+                this.touched[field] = true;
+            },
+
+            // 什么时候显示这个字段的错误：提交过，或者用户碰过它
+            show(field) {
+                return this.submitted || this.touched[field];
+            },
+
+            reset() {
+                this.username = '';
+                this.password = '';
+                this.confirmPassword = '';
+                this.email = '';
+                this.touched = {
+                    username: false, password: false,
+                    confirmPassword: false, email: false
+                };
+                this.submitted = false;
+                this.message = '';
+            },
+
+            async submit() {
+                this.submitted = true;          // 让所有字段的错误都显示出来
+                this.message = '';
+
+                if (Object.keys(this.errors).length > 0) {
+                    this.isError = true;
+                    this.message = '请先修正表单中标红的项目';
+                    return;
+                }
+
+                if (this.submitting) {
+                    return;
+                }
+                this.submitting = true;
+
+                try {
+                    const res = await axios.post('api/register', {
+                        username: this.username,
+                        password: this.password,
+                        email: this.email
+                    });
+
+                    const body = res.data;
+                    if (body.code === 200) {
+                        this.isError = false;
+                        this.message = '注册成功！正在跳转登录页…';
+                        setTimeout(() => location.replace('login.html'), 1200);
+                    } else {
+                        this.isError = true;
+                        this.message = body.msg || '注册失败';
+                    }
+
+                } catch (err) {
+                    if (err.response) {
+                        const body = err.response.data || {};
+                        this.message = body.msg || ('注册失败（HTTP ' + err.response.status + '）');
+                    } else {
+                        this.message = '网络异常，请检查 Tomcat 是否已启动';
+                    }
+                    this.isError = true;
+
+                } finally {
+                    this.submitting = false;
+                }
+            }
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

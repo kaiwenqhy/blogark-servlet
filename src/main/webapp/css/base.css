@@ -1,0 +1,70 @@
+body{
+    color: #273534;
+    background-color: rgba(249, 248, 239, 0.968);
+    font-family: sans-serif,黑体;
+    font-size: 16px;
+    line-height: 1.8em;
+    width: 70%;
+    margin: 0 auto;
+}
+
+h1 {
+    margin: 0.67em 0;
+    font-size: 32px;
+}
+h2 {
+    margin: 0.83em 0;
+    font-size: 22px;
+}
+h3 {
+    margin: 1em 0;
+    font-size: 18px;
+}
+p,ul,ol {
+  margin: 1em 0;
+}
+ul,ol {
+  padding-left: 2.5em;
+}
+
+
+a {
+    text-decoration: none;
+    color:black;
+}
+
+a:hover {
+    color:rgb(0, 166, 255);
+}
+
+
+button,input,select,textarea {
+  font: inherit;
+}
+
+input[type="text"],input[type="email"], input[type="password"],textarea {
+  border: 1px solid #bfcac4;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
+
+input[type="checkbox"] {
+  accent-color:#23d978;
+}
+
+button {
+  background: #236b58;
+  color: white;
+  border: 1px solid #236b58;
+  border-radius: 6px;
+  padding: 7px 16px;
+}
+
+button:hover {
+  background: #055436;
+}
+
+
+
+

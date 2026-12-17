@@ -1,0 +1,165 @@
+.site_header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom:1px solid gray;
+}
+
+.navigation{
+    align-items: center;
+}
+
+.navigation ul{
+    display: flex;
+    list-style:none;
+    padding:0;
+    margin:0;
+}
+
+.article-card{
+    margin: 20px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 5px;
+}
+
+.navigation ul li{
+    margin: 0 20px;
+}
+
+/* ===== 顶部右侧操作区（登录后的页面使用） ===== */
+.header-actions{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-actions .welcome{
+    font-size: 90%;
+    color: #236b58;
+    white-space: nowrap;
+}
+
+/* 退出登录用文字链接样式，避免顶部并排两个大按钮 */
+.header-actions .link-button{
+    background: none;
+    border: none;
+    color: black;
+    padding: 0;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.header-actions .link-button:hover{
+    background: none;
+    color: rgb(0, 166, 255);
+}
+
+.avatar {
+    width: 100px;         
+    height: 100px;        
+    border-radius: 10px;   
+    margin: 0 auto 10px 0; 
+}
+
+
+
+.hero {
+  height: auto;
+}
+
+
+.date{
+    font-size:90%;
+}
+
+.site_footer{
+    border-top:1px solid gray;
+    margin-top: 20px;
+    text-align: center;
+}
+
+
+
+.msg{
+    margin: auto 20px;
+    font-size:70%;
+}
+
+.error { color: red; }
+.success { color: #27dc97; }
+
+/* ===== 实验4：搜索栏、文章数量、留言列表 ===== */
+
+.search-bar{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 20px 0 0 0;
+}
+
+.search-bar input{
+    flex: 1;
+    border: 1px solid #bfcac4;
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+.article-count,
+.message-count{
+    margin: 10px 0;
+    font-size: 90%;
+    color: #777;
+}
+
+.empty-tip{
+    background-color: white;
+    border-radius: 5px;
+    padding: 30px;
+    text-align: center;
+    color: #888;
+}
+
+.message-section{
+    background-color: white;
+    border-radius: 5px;
+    margin: 20px 0;
+    padding: 20px;
+}
+
+#messageForm{
+    margin: 15px 0;
+}
+
+#messageForm label{
+    display: inline-block;
+    margin-top: 10px;
+    color: #555;
+}
+
+#messageForm input[type="text"],
+#messageForm textarea{
+    width: 100%;
+    margin: 6px 0;
+}
+
+#messageList{
+    padding: 0;
+    margin: 0;
+}
+
+.message-item{
+    list-style: none;
+    border-bottom: 1px dashed #e4e4e4;
+    padding: 10px 0;
+}
+
+.message-nickname{
+    font-weight: bold;
+    color: #236b58;
+    font-size: 95%;
+}
+
+.message-content{
+    margin: 4px 0 0 0;
+}
