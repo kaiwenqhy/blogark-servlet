@@ -1,6 +1,7 @@
 package com.youlinaixu.blogark.service;
 
 import com.youlinaixu.blogark.dao.UserDao;
+import com.youlinaixu.blogark.util.PasswordUtils;
 
 import java.sql.SQLException;
 
@@ -33,6 +34,8 @@ public class RegisterService {
             throw new IllegalArgumentException("邮箱已被存在");
         }
 
-        return userDao.insertUser(username, password, email);
+        // 入库前做 BCrypt 哈希，数据库里不保存明文密码
+        String hashedPassword = PasswordUtils.encryptPassword(password);
+        return userDao.insertUser(username, hashedPassword, email);
     }
 }

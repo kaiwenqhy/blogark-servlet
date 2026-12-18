@@ -47,4 +47,8 @@ INSERT IGNORE INTO `article` (`id`, `title`, `content`, `user_id`) VALUES
 -- 原 email 字段只有 VARCHAR(20)，稍长的邮箱会触发 Data too long
 -- ============================================================
 -- ALTER TABLE `user` MODIFY `email`    VARCHAR(100) NOT NULL;
--- ALTER TABLE `user` MODIFY `password` VARCHAR(60)  NOT NULL;
+ALTER TABLE `user` MODIFY `password` VARCHAR(60)  NOT NULL;
+
+UPDATE `user`
+SET password = '$2a$10$UFVNYMzMVUzK7mANplAg6.7KjWPLHYu7NVsPgFopN7uYAEd0MP9dq'
+WHERE username = 'youlinaixu';
