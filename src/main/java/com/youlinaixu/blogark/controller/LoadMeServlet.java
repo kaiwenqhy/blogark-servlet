@@ -17,7 +17,7 @@ public class LoadMeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if(session == null) {
-            JsonUtils.write(response, 500, Result.fail(500, "会话不存在"));
+            JsonUtils.write(response, 500, Result.fail(500, "服务器异常，请重新登录"));
             return;
         }
 

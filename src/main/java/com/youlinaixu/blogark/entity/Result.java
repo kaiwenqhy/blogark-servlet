@@ -3,10 +3,18 @@ package com.youlinaixu.blogark.entity;
 /**
  * code：200 成功 / 400 参数错误 / 401 未登录 / 405 方法不存在 / 500 服务器异常
  */
-public class Result {
-
+public class Result<T>  {
+    /**
+     * 状态码
+     */
     private int code;
+    /**
+     * 状态描述
+     */
     private String msg;
+    /**
+     * 响应数据
+     */
     private Object data;
 
     public Result() {

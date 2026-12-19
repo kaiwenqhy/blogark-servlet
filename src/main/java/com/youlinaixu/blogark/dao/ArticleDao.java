@@ -10,33 +10,55 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ArticleDao {
-    //数据库操作
-    private static final String FIND_ALL_ARTICLES_SQL = "SELECT a.id, a.title, a. content, a.create_time, a.user_id, u.username " +
-                                                    "FROM article a LEFT JOIN user u " +
-                                                    "ON a.user_id = u.id ORDER BY a.create_time DESC ,a.id DESC";
+
+
+    private static final String FIND_PAGE_ARTICLES_SQL = "SELECT a.id, a.title, LEFT(a.content, 100) AS content, a.create_time, a.user_id, u.username " +
+                                                        "FROM article a LEFT JOIN user u " +
+                                                        "ON a.user_id = u.id ORDER BY a.create_time DESC ,a.id DESC " +
+                                                        "LIMIT ? OFFSET ?";
+
+    private static final String COUNT_ARTICLES_SQL = "SELECT COUNT(*) FROM article";
 
     private static final String INSERT_ARTICLE_SQL = "INSERT INTO ARTICLE (title, content, user_id) VALUES (?, ?, ?)";
 
     /**
      * 把数据库里的 datetime 格式化成前端直接能显示的字符串。
-     * 用 DateTimeFormatter 而不是 SimpleDateFormat：后者不是线程安全的，
-     * 而 DAO 会被所有请求共用，并发下会格式化出错。
      */
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public List<Article> findAllArticles() throws SQLException {
+
+    /**
+     * 统计文章总数。
+     *
+     */
+    public int countArticles() throws SQLException {
+        try(Connection conn = DruidUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(COUNT_ARTICLES_SQL);
+            ResultSet rs = ps.executeQuery()){
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    /**
+     * 分页查询。
+     *
+     * @param offset 跳过多少条，等于 (page - 1) * size
+     * @param size   每页多少条
+     */
+    public List<Article> findPageArticles(int size, int offset) throws SQLException{
         List<Article> articles = new ArrayList<>();
 
         try(Connection conn = DruidUtils.getConnection();
-            PreparedStatement prestat = conn.prepareStatement(FIND_ALL_ARTICLES_SQL);
-            ResultSet rs = prestat.executeQuery()){
-
-            while(rs.next()){
-                articles.add(toArticle(rs));
+        PreparedStatement ps = conn.prepareStatement(FIND_PAGE_ARTICLES_SQL)){
+            ps.setInt(1, size);
+            ps.setInt(2, offset);
+            try(ResultSet rs = ps.executeQuery()){
+                while(rs.next()){
+                    articles.add(toArticle(rs));
+                }
             }
-
-            return articles;
         }
+        return articles;
     }
 
     public int insert(Article article) throws SQLException {

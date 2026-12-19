@@ -107,9 +107,53 @@
 
 .article-count,
 .message-count{
+    display: flex;
+    justify-content: space-between;
     margin: 10px 0;
     font-size: 90%;
     color: #777;
+}
+/* ===== 分页控件 ===== */
+
+/* 让按钮和页码排成一行，去掉 <p> 自带的上下边距 */
+.article-count p{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 0;
+}
+
+/* 分页按钮：比全局 button 小一号，改成空心样式 */
+.article-count button{
+    font-size: 95%;           /* 比"共 N 篇文章"(90%) 大一丢丢 */
+    line-height: 1.3;
+    padding: 2px 12px;        /* 全局是 7px 16px，这里明显紧凑 */
+    border-radius: 4px;
+    background: transparent;  /* 空心：视觉重量轻，不抢"发布"按钮的焦点 */
+    color: #236b58;
+    border: 1px solid #a9cbbd;
+}
+
+.article-count button:hover:not(:disabled){
+    background: #e7f3ee;
+    border-color: #236b58;
+    color: #055436;
+}
+
+.article-count button:disabled{
+    background: transparent;
+    border-color: #cddcd6;
+    color: #9ab3a9;
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+/* 中间的 1 / 3 */
+.pager-info{
+    font-size: 90%;
+    color: #777;
+    min-width: 2.5em;
+    text-align: center;
 }
 
 .empty-tip{
@@ -160,6 +204,27 @@
     font-size: 95%;
 }
 
+
 .message-content{
     margin: 4px 0 0 0;
+}
+
+/* ===== 页脚 ===== */
+.site_footer p{
+    font-size: 85%;
+    color: #888;
+    margin: 14px 0;
+}
+
+.site_footer a{
+    color: #236b58;
+}
+
+.site_footer a:hover{
+    text-decoration: underline;
+}
+
+.footer-sep{
+    margin: 0 8px;
+    color: #ccc;
 }

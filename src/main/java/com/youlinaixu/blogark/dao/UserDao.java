@@ -43,9 +43,9 @@ public class UserDao {
     /** 按用户名查询用户，查不到返回 null */
     public User findByUsername(String username) throws SQLException {
         try (Connection conn = DruidUtils.getConnection();
-             PreparedStatement prestat = conn.prepareStatement(FIND_BY_USERNAME_SQL)) {
-            prestat.setString(1, username);
-            try (ResultSet rs = prestat.executeQuery()) {
+             PreparedStatement ps = conn.prepareStatement(FIND_BY_USERNAME_SQL)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? toUser(rs) : null;
             }
         }
@@ -54,16 +54,16 @@ public class UserDao {
     /** 插入用户 */
     public int insertUser(String username, String password, String email) throws SQLException {
         try (Connection conn = DruidUtils.getConnection()) {
-            PreparedStatement prestat = conn.prepareStatement(INSERT_USER_SQL, Statement.RETURN_GENERATED_KEYS);
-            prestat.setString(1, username);
-            prestat.setString(2, password);
-            prestat.setString(3, email);
-            int rows = prestat.executeUpdate();
+            PreparedStatement ps = conn.prepareStatement(INSERT_USER_SQL, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, username);
+            ps.setString(2, password);
+            ps.setString(3, email);
+            int rows = ps.executeUpdate();
             if (rows == 0) {
                 throw new SQLException("插入用户失败：影响行数为 0");
             }
 
-            try (ResultSet keys = prestat.getGeneratedKeys()) {
+            try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getInt(1) : 0;
             }
         }

@@ -2,7 +2,13 @@ package com.youlinaixu.blogark.entity;
 
 public class Article {
     private int id;
+    /**
+     * 文章标题
+     */
     private String title;
+    /**
+     * 文章内容
+     */
     private String content;
 
     /**
@@ -13,7 +19,13 @@ public class Article {
      */
     private String createTime;
 
+    /**
+     * 文章作者 ID
+     */
     private int userId;
+    /**
+     * 文章作者用户名
+     */
     private String author;
 
     public Article() {

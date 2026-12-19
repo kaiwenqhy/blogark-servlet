@@ -29,7 +29,7 @@
         <div class="header-actions">
             <span class="welcome" v-if="user">你好，{{ user.username }}</span>
             <button class="link-button" @click="logout">退出登录</button>
-            <button id="changeTheme">切换主题</button>
+            <button id="changeTheme" @click="toggleTheme">切换主题</button>
         </div>
     </header>
 
@@ -37,14 +37,21 @@
     <main>
         
         <div class="search-bar">
-            <input type="text" v-model="keyword" placeholder="按标题或内容筛选（前端筛选）">
-            <button @click="load">刷新</button>
+            <input type="text" v-model="keyword" placeholder="在本页内筛选（后端搜索待实现）">
+            <button @click="go(page)">刷新</button>
         </div>
 
-        <p class="article-count">
-            共 {{ articles.length }} 篇文章
-            <span v-if="keyword"> 筛选出 {{ visibleArticles.length }} 篇</span>
-        </p>
+
+        <div class="article-count">
+            共 {{ total }} 篇文章 · 第 {{ page }} / {{ pages || 1 }} 页
+            <span v-if="keyword"> · 本页筛选出 {{ visibleArticles.length }} 篇</span>
+
+            <p>
+                <button @click="go(page - 1)" :disabled="page <= 1">上一页</button>
+                <span class="pager-info">{{ page }} / {{ pages || 1 }}</span>
+                <button @click="go(page + 1)" :disabled="page >= pages">下一页</button>
+            </p>
+        </div>
 
 
         <p class="empty-tip" v-if="loading">正在加载文章…</p>
@@ -65,7 +72,13 @@
     </main>
 
     <footer class="site_footer">
-        <p>个人博客 · Web 全栈实验 10</p>
+        <p>
+            © 2026 Kevinqhy · blogArk 个人博客
+            <span class="footer-sep">|</span>
+            <a href="https://github.com/kaiwenqhy/blogark-servlet" target="_blank" rel="noopener">GitHub 源码</a>
+            <span class="footer-sep">|</span>
+            Powered by Servlet + JDBC + Vue 3
+        </p>
     </footer>
 
 </div>
@@ -81,7 +94,11 @@
                 user: null,         
                 articles: [],
                 loading: true,
-                keyword: ''
+                keyword: '',
+                page: 1,
+                size: 5,
+                total:0,
+                pages:0
             };
         },
 
@@ -103,24 +120,52 @@
             if (!loggedIn) {
                 return;              // 未登录，loadMe 里已经跳走了
             }
-            await this.loadArticles();
+            await this.go(1);
         },
 
         methods: {
+            async go(page){
+                if(page <= 0)
+                    return ;
+
+                try{
+                    const res = await axios.get('api/articles', {
+                        params: {
+                            page: page,
+                            size: this.size
+                        }
+                    });
+                    const data = res.data.data || {};
+                    this.page = data.page || 1;
+                    this.total = data.total || 0;
+                    this.pages = data.pages || 0;
+                    this.articles = data.list || [];
+                }catch (err){
+                    if (err.response && err.response.status === 401) {
+                        location.replace('login.html');
+                        return;
+                    }
+                    const body = err.response && err.response.data;
+                    alert((body && body.msg) || '加载文章失败');
+                }
+                finally {
+                    this.loading = false;
+                }
+            },
+
             async loadMe() {
                 try {
                     const res = await axios.get('api/me');
-                    
-                    this.user = res.data.data;
-                    return true;
 
-                } catch (err) {
-                    if (err.response && err.response.status === 401) {
+                    this.user= res.data.data;
+                    return true;
+                }catch(err){
+                    if(err.response && err.response.status == 401) {
+                        alert('未登录，请先登录');
                         location.replace('login.html');
                         return false;
-                    }
-                    else if(err.response && err.response.status === 500){
-                        alert("服务器异常，请重新登录");
+                    }else if(err.response && err.response.status == 500) {
+                        alert(err.response.data.msg || '服务器异常，请联系管理员或重新登录');
                         location.replace('login.html');
                         return false;
                     }
@@ -129,30 +174,15 @@
                 }
             },
 
-            async loadArticles() {
-                this.loading = true;
-                try {
-                    const res = await axios.get('api/articles');
-                    this.articles = res.data.data || [];
-
-                } catch (err) {
-                    if (err.response && err.response.status === 401) {
-                        location.replace('login.html');
-                        return;
-                    }
-                    const body = err.response && err.response.data;
-                    alert((body && body.msg) || '加载文章失败');
-
-                } finally {
-                    this.loading = false;
-                }
+            toggleTheme() {
+                document.body.classList.toggle('night');
             },
 
             preview(text) {
                 if (!text) {
                     return '';
                 }
-                return text.length > 120 ? text.slice(0, 120) + '…' : text;
+                return text.length > 100 ? text.slice(0, 100) + '…' : text;
             },
 
             async logout() {

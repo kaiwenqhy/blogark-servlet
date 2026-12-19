@@ -51,7 +51,12 @@ body.night .register-container h2{
     color: #e0e4db;
 }
 
-
+body.night .site_footer p{
+    color: #bbb;
+}
+body.night .site_footer a{
+    color: #6fd6ae;
+}
 
 
 

@@ -30,7 +30,7 @@
         <div class="header-actions">
             <span class="welcome" v-if="user">你好，{{ user.username }}</span>
             <button class="link-button" @click="logout">退出登录</button>
-            <button id="changeTheme">切换主题</button>
+            <button id="changeTheme" @click="toggleTheme">切换主题</button>
         </div>
     </header>
 
@@ -101,7 +101,9 @@
                 this.message = '';
             },
 
-
+            toggleTheme() {
+                document.body.classList.toggle('night');
+            },
             async submit() {
                 if (this.submitting) {
                     return;

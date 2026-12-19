@@ -13,11 +13,14 @@ import java.util.Map;
 
 @WebServlet("/api/new-article")
 public class NewArticleServlet extends HttpServlet {
+
+    private final ArticleService articleService = new ArticleService();
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         request.setCharacterEncoding("UTF-8");
 
-        ArticleService articleService = new ArticleService();
+
 
         // 作者身份只能从 Session 取出来
         HttpSession session = request.getSession(false);          // false：没有就返回 null
